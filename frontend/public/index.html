@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Honest Property Offer • FHE Sealed-Bid Auction</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+
+    :root {
+      --bg-primary: #0a1810;
+      --bg-secondary: #0f2419;
+      --bg-card: rgba(16, 36, 25, 0.85);
+      --accent-gold: #FFD700;
+      --accent-emerald: #10B981;
+      --accent-dark-gold: #B8860B;
+      --text-primary: #F0FDF4;
+      --text-secondary: #86EFAC;
+      --text-muted: #6EE7B7;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --glass-border: rgba(255, 215, 0, 0.15);
+      --glass-bg: rgba(255, 215, 0, 0.03);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(255, 215, 0, 0.06), transparent 40%),
+        linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--bg-card), rgba(16, 36, 25, 0.6));
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-dark-gold));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+      transform: rotate(-5deg);
+    }
+
+    .title-group h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-gold), var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .btn {
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-dark-gold));
+      color: #0a1810;
+      box-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px rgba(255, 215, 0, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      border: 2px solid var(--accent-emerald);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Role Selector */
+    .role-selector {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+      background: var(--bg-card);
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+    }
+
+    .role-tab {
+      flex: 1;
+      padding: 16px 24px;
+      border-radius: 12px;
+      background: transparent;
+      border: 2px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .role-tab.active {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-dark-gold));
+      color: #0a1810;
+      border-color: var(--accent-gold);
+      box-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+    }
+
+    .role-tab:not(.active):hover {
+      border-color: var(--glass-border);
+      background: var(--glass-bg);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1200px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-emerald));
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .step-badge {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-dark-gold));
+      color: #0a1810;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Timeline Steps */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .step {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .step:hover {
+      border-color: var(--accent-gold);
+      box-shadow: 0 4px 20px rgba(255, 215, 0, 0.15);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-dark-gold));
+      color: #0a1810;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+    }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(10, 24, 16, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+      background: rgba(10, 24, 16, 0.8);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    /* Info Display */
+    .info-display {
+      background: rgba(10, 24, 16, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      word-break: break-all;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .info-display:hover {
+      border-color: var(--accent-emerald);
+    }
+
+    .info-display.large {
+      min-height: 120px;
+      align-items: flex-start;
+    }
+
+    /* Result Display */
+    .result-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(255, 215, 0, 0.1));
+      border: 2px solid var(--accent-emerald);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .result-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .result-value {
+      font-size: 36px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Sidebar Info */
+    .info-card {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.05), rgba(16, 185, 129, 0.05));
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .info-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-key {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .info-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-family: 'Monaco', monospace;
+    }
+
+    /* Action Buttons Group */
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn-group .btn {
+      flex: 1;
+    }
+
+    /* Terminal Log */
+    .terminal {
+      background: rgba(10, 24, 16, 0.9);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .terminal-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .terminal-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .terminal-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .terminal-btn.close { background: #EF4444; }
+    .terminal-btn.minimize { background: #F59E0B; }
+    .terminal-btn.maximize { background: #10B981; }
+
+    .log-entry {
+      padding: 6px 0;
+      line-height: 1.6;
+    }
+
+    .log-time {
+      color: var(--accent-emerald);
+      margin-right: 8px;
+      opacity: 0.8;
+    }
+
+    .log-type {
+      color: var(--accent-gold);
+      margin-right: 8px;
+      font-weight: 700;
+    }
+
+    .log-info { color: var(--text-secondary); }
+    .log-success { color: var(--success); }
+    .log-warning { color: var(--warning); }
+    .log-error { color: var(--error); }
+
+    /* Hidden */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(10, 24, 16, 0.4);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent-emerald));
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, var(--accent-dark-gold), var(--accent-emerald));
+    }
+
+    /* Loading Animation */
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 3px solid rgba(255, 215, 0, 0.3);
+      border-top-color: var(--accent-gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 32px;
+    }
+
+    .footer a {
+      color: var(--accent-gold);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Warning Box */
+    .warning-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 2px solid rgba(245, 158, 11, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .warning-icon {
+      font-size: 24px;
+    }
+
+    .warning-content {
+      flex: 1;
+    }
+
+    .warning-title {
+      font-weight: 700;
+      color: var(--warning);
+      margin-bottom: 4px;
+    }
+
+    .warning-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="logo-section">
+          <div class="logo-icon">🏠</div>
+          <div class="title-group">
+            <h1>Honest Property Offer</h1>
+            <div class="subtitle">FHE-Powered Sealed-Bid Real Estate Auction • Zama Protocol</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="status-chip" id="networkChip">
+            <span class="status-dot"></span>
+            <span id="networkName">Sepolia</span>
+          </div>
+          <div class="status-chip" id="walletChip" style="display: none;">
+            <span>👤</span>
+            <span id="walletAddress">—</span>
+          </div>
+          <button id="connectBtn" class="btn btn-primary">Connect Wallet</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Role Selector -->
+    <div class="role-selector">
+      <div class="role-tab active" id="buyerTab">
+        <span>💰</span>
+        <span>Buyer — Place Bid</span>
+      </div>
+      <div class="role-tab" id="sellerTab">
+        <span>🔑</span>
+        <span>Seller — View Best Offer</span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-grid">
+      <!-- Left Column: Main Actions -->
+      <div>
+        <!-- Buyer Section -->
+        <section id="buyerSection" class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                💰 Submit Your Bid
+              </div>
+              <div class="card-subtitle">Your bid is encrypted and submitted privately on-chain</div>
+            </div>
+          </div>
+
+          <div class="timeline">
+            <!-- Step 1: Encrypt -->
+            <div class="step">
+              <div class="step-header">
+                <div class="step-number">1</div>
+                <div class="step-title">Encrypt Your Bid</div>
+              </div>
+              <div class="step-desc">Enter your bid amount and encrypt it locally using ZAMA's FHE</div>
+
+              <div class="form-group">
+                <label class="form-label">Bid Amount (ETH equivalent in wei)</label>
+                <input
+                  id="bidAmountInput"
+                  class="form-input"
+                  type="number"
+                  min="0"
+                  placeholder="e.g., 1000000 (1 million wei)"
+                />
+              </div>
+
+              <button id="encryptBidBtn" class="btn btn-primary" style="width: 100%;">
+                🔒 Encrypt Bid Locally
+              </button>
+
+              <div id="bidHandleDisplay" class="info-display large" style="margin-top: 16px;">
+                Encrypted handle will appear here...
+              </div>
+            </div>
+
+            <!-- Step 2: Submit -->
+            <div class="step">
+              <div class="step-header">
+                <div class="step-number">2</div>
+                <div class="step-title">Submit Encrypted Bid</div>
+              </div>
+              <div class="step-desc">Send your encrypted bid to the smart contract</div>
+
+              <button id="placeBidBtn" class="btn btn-secondary" style="width: 100%;" disabled>
+                📤 Place Bid On-Chain
+              </button>
+
+              <div id="bidTxDisplay" class="info-display" style="margin-top: 16px;">
+                Transaction hash will appear here...
+              </div>
+            </div>
+
+            <!-- Step 3: View Your Bid -->
+            <div class="step">
+              <div class="step-header">
+                <div class="step-number">3</div>
+                <div class="step-title">View Your Bid Handle</div>
+              </div>
+              <div class="step-desc">Retrieve your encrypted bid handle from the contract</div>
+
+              <button id="getMyBidBtn" class="btn btn-secondary" style="width: 100%;">
+                📋 Get My Bid Handle
+              </button>
+
+              <div id="myBidHandleDisplay" class="info-display large" style="margin-top: 16px;">
+                Your bid handle will appear here...
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Seller Section -->
+        <section id="sellerSection" class="card hidden">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                🔑 View Best Offer
+              </div>
+              <div class="card-subtitle">Only the seller (contract owner) can view and decrypt the best bid</div>
+            </div>
+          </div>
+
+          <div class="warning-box" id="ownerWarning">
+            <div class="warning-icon">⚠️</div>
+            <div class="warning-content">
+              <div class="warning-title">Owner Access Required</div>
+              <div class="warning-text">You must be the contract owner to perform seller actions</div>
+            </div>
+          </div>
+
+          <div class="timeline">
+            <!-- Step 1: Get Best Handles -->
+            <div class="step">
+              <div class="step-header">
+                <div class="step-number">1</div>
+                <div class="step-title">Fetch Best Offer Handles</div>
+              </div>
+              <div class="step-desc">Retrieve encrypted handles for the best bid amount and bidder</div>
+
+              <button id="getBestHandlesBtn" class="btn btn-secondary" style="width: 100%;">
+                📊 Get Best Offer Handles
+              </button>
+
+              <div class="form-group" style="margin-top: 16px;">
+                <label class="form-label">Best Amount Handle</label>
+                <div id="bestAmountHandle" class="info-display large">—</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Best Bidder Handle</label>
+                <div id="bestBidderHandle" class="info-display large">—</div>
+              </div>
+            </div>
+
+            <!-- Step 2: Decrypt -->
+            <div class="step">
+              <div class="step-header">
+                <div class="step-number">2</div>
+                <div class="step-title">Decrypt Best Offer (Private)</div>
+              </div>
+              <div class="step-desc">Decrypt the best offer privately using EIP-712 signature</div>
+
+              <button id="decryptBestBtn" class="btn btn-primary" style="width: 100%;">
+                🔓 User Decrypt (EIP-712)
+              </button>
+
+              <div class="result-box" style="margin-top: 20px;">
+                <div class="result-label">Decrypted Best Bid</div>
+                <div class="result-value" id="decryptedAmount">—</div>
+              </div>
+
+              <div class="result-box" style="margin-top: 12px; background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(16, 185, 129, 0.1));">
+                <div class="result-label">Winning Bidder</div>
+                <div class="result-value" id="decryptedBidder" style="font-size: 20px;">—</div>
+              </div>
+            </div>
+
+            <!-- Step 3: Publish or Grant Access -->
+            <div class="step">
+              <div class="step-header">
+                <div class="step-number">3</div>
+                <div class="step-title">Publish or Share Result</div>
+              </div>
+              <div class="step-desc">Make the best offer publicly decryptable or grant access to specific addresses</div>
+
+              <button id="publishBestBtn" class="btn btn-secondary" style="width: 100%;">
+                🌐 Make Publicly Decryptable
+              </button>
+
+              <div class="form-group" style="margin-top: 16px;">
+                <label class="form-label">Grant Access To Address</label>
+                <input
+                  id="grantAccessInput"
+                  class="form-input"
+                  type="text"
+                  placeholder="0x..."
+                />
+              </div>
+
+              <button id="grantAccessBtn" class="btn btn-secondary" style="width: 100%;">
+                🔑 Grant Decryption Access
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Info & Logs -->
+      <aside>
+        <!-- Contract Info -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="card-header">
+            <div class="card-title" style="font-size: 18px;">
+              📋 Contract Info
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-title">🔗 Network & Contract</div>
+            <div class="info-row">
+              <span class="info-key">Network</span>
+              <span class="info-value">Sepolia</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Contract</span>
+              <span class="info-value" id="contractAddress">0x58b...BcFD</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Chain ID</span>
+              <span class="info-value">11155111</span>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-title">⚙️ Session Status</div>
+            <div class="info-row">
+              <span class="info-key">Relayer</span>
+              <span class="info-value" id="relayerStatus">Not initialized</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Last Action</span>
+              <span class="info-value" id="lastAction">—</span>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button id="viewOnEtherscanBtn" class="btn btn-secondary">
+              🔍 View Contract
+            </button>
+            <button id="clearLogsBtn" class="btn btn-secondary">
+              🗑️ Clear Logs
+            </button>
+          </div>
+        </div>
+
+        <!-- Terminal Log -->
+        <div class="card">
+          <div class="terminal-header">
+            <div class="terminal-title">📟 Activity Log</div>
+            <div class="terminal-controls">
+              <div class="terminal-btn close"></div>
+              <div class="terminal-btn minimize"></div>
+              <div class="terminal-btn maximize"></div>
+            </div>
+          </div>
+          <div class="terminal" id="terminalLog">
+            <div class="log-entry log-info">
+              <span class="log-time">[READY]</span>
+              <span class="log-type">[INFO]</span>
+              System initialized. Connect wallet to start.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>
+        Built with ❤️ using <a href="https://docs.zama.ai/fhevm" target="_blank">Zama FHEVM</a> •
+        Sealed-Bid Auction Demo •
+        <a href="https://github.com/zama-ai/fhevm" target="_blank">GitHub</a>
+      </p>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { BrowserProvider, Contract, getAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+    import * as ZAMA_SDK from "https://cdn.zama.org/relayer-sdk-js/0.3.0-5/relayer-sdk-js.js";
+
+    // ========== CONFIG ==========
+    const CONFIG = {
+      CONTRACT_ADDRESS: "0x58b844149DF6E5e72fb25E5eb6d8FE0fd9bfBcFD",
+      RELAYER_URL: "https://relayer.testnet.zama.cloud",
+      CHAIN_ID_HEX: "0xaa36a7",
+      NETWORK_NAME: "Sepolia"
+    };
+
+    // ========== ABI ==========
+    const ABI = [
+      {
+        "inputs": [],
+        "name": "owner",
+        "outputs": [{"internalType": "address", "name": "", "type": "address"}],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {"internalType": "externalEuint32", "name": "encryptedBid", "type": "bytes32"},
+          {"internalType": "bytes", "name": "attestation", "type": "bytes"}
+        ],
+        "name": "placeBid",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "getMyBidHandle",
+        "outputs": [{"internalType": "bytes32", "name": "", "type": "bytes32"}],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "getBestHandles",
+        "outputs": [
+          {"internalType": "bytes32", "name": "amountHandle", "type": "bytes32"},
+          {"internalType": "bytes32", "name": "bidderHandle", "type": "bytes32"}
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "publishBestOffer",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [{"internalType": "address", "name": "to", "type": "address"}],
+        "name": "grantAccessToBest",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }
+    ];
+
+    // ========== STATE ==========
+    let provider, signer, address, contract, relayer;
+    let encryptedHandle = null;
+    let inputProof = null;
+    let isOwner = false;
+
+    // ========== UI ELEMENTS ==========
+    const $ = id => document.getElementById(id);
+
+    // Tabs
+    const buyerTab = $('buyerTab');
+    const sellerTab = $('sellerTab');
+    const buyerSection = $('buyerSection');
+    const sellerSection = $('sellerSection');
+
+    // Buttons & Inputs
+    const connectBtn = $('connectBtn');
+    const encryptBidBtn = $('encryptBidBtn');
+    const placeBidBtn = $('placeBidBtn');
+    const getMyBidBtn = $('getMyBidBtn');
+    const getBestHandlesBtn = $('getBestHandlesBtn');
+    const decryptBestBtn = $('decryptBestBtn');
+    const publishBestBtn = $('publishBestBtn');
+    const grantAccessBtn = $('grantAccessBtn');
+
+    const bidAmountInput = $('bidAmountInput');
+    const grantAccessInput = $('grantAccessInput');
+
+    // Displays
+    const bidHandleDisplay = $('bidHandleDisplay');
+    const bidTxDisplay = $('bidTxDisplay');
+    const myBidHandleDisplay = $('myBidHandleDisplay');
+    const bestAmountHandle = $('bestAmountHandle');
+    const bestBidderHandle = $('bestBidderHandle');
+    const decryptedAmount = $('decryptedAmount');
+    const decryptedBidder = $('decryptedBidder');
+
+    const walletChip = $('walletChip');
+    const walletAddress = $('walletAddress');
+    const relayerStatus = $('relayerStatus');
+    const lastAction = $('lastAction');
+    const terminalLog = $('terminalLog');
+    const ownerWarning = $('ownerWarning');
+    const contractAddress = $('contractAddress');
+
+    // ========== LOGGING ==========
+    function log(msg, type = 'info') {
+      const time = new Date().toLocaleTimeString();
+      const entry = document.createElement('div');
+      entry.className = `log-entry log-${type}`;
+      entry.innerHTML = `<span class="log-time">[${time}]</span><span class="log-type">[${type.toUpperCase()}]</span> ${msg}`;
+      terminalLog.appendChild(entry);
+      terminalLog.scrollTop = terminalLog.scrollHeight;
+      console.log(`[${type.toUpperCase()}] ${msg}`);
+
+      lastAction.textContent = msg.slice(0, 40) + '...';
+    }
+
+    // ========== HELPERS ==========
+    function short(addr) {
+      if (!addr || addr === '—') return '—';
+      return addr.slice(0, 6) + '…' + addr.slice(-4);
+    }
+
+    function toHex(u8) {
+      if (typeof u8 === 'string') return u8.startsWith('0x') ? u8 : '0x' + u8;
+      return '0x' + Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // ========== TAB SWITCHING ==========
+    function switchTab(tab) {
+      if (tab === 'buyer') {
+        buyerTab.classList.add('active');
+        sellerTab.classList.remove('active');
+        buyerSection.classList.remove('hidden');
+        sellerSection.classList.add('hidden');
+      } else {
+        sellerTab.classList.add('active');
+        buyerTab.classList.remove('active');
+        sellerSection.classList.remove('hidden');
+        buyerSection.classList.add('hidden');
+      }
+    }
+
+    buyerTab.onclick = () => switchTab('buyer');
+    sellerTab.onclick = () => switchTab('seller');
+
+    // ========== WALLET CONNECTION ==========
+    connectBtn.onclick = async () => {
+      try {
+        // Disconnect if already connected
+        if (provider && address) {
+          log('Disconnecting wallet...', 'info');
+          provider = null;
+          signer = null;
+          address = null;
+          contract = null;
+          relayer = null;
+          isOwner = false;
+
+          walletChip.style.display = 'none';
+          connectBtn.textContent = 'Connect Wallet';
+          relayerStatus.textContent = 'Not initialized';
+          log('✅ Disconnected', 'success');
+          return;
+        }
+
+        // Connect wallet
+        if (!window.ethereum) throw new Error('MetaMask not found');
+
+        log('Connecting to MetaMask...', 'info');
+        provider = new BrowserProvider(window.ethereum);
+        await provider.send('eth_requestAccounts', []);
+
+        const net = await provider.getNetwork();
+        if (net.chainId !== 11155111n) {
+          log('Switching to Sepolia network...', 'info');
+          try {
+            await provider.send('wallet_switchEthereumChain', [{ chainId: CONFIG.CHAIN_ID_HEX }]);
+          } catch (e) {
+            log('⚠️ Please switch to Sepolia network manually', 'warning');
+            return;
+          }
+        }
+
+        signer = await provider.getSigner();
+        address = await signer.getAddress();
+        contract = new Contract(getAddress(CONFIG.CONTRACT_ADDRESS), ABI, signer);
+
+        walletAddress.textContent = short(address);
+        walletChip.style.display = 'flex';
+        connectBtn.textContent = 'Disconnect';
+        log(`✅ Connected: ${address}`, 'success');
+
+        // Check if owner
+        try {
+          const ownerAddr = await contract.owner();
+          isOwner = ownerAddr.toLowerCase() === address.toLowerCase();
+          if (isOwner) {
+            log('🔑 You are the contract owner', 'success');
+            ownerWarning.style.display = 'none';
+          } else {
+            log('ℹ️ You are not the contract owner', 'info');
+            ownerWarning.style.display = 'flex';
+          }
+        } catch (e) {
+          log('⚠️ Could not check owner status', 'warning');
+        }
+
+        await initRelayer();
+      } catch (e) {
+        log(`❌ Connection error: ${e.message}`, 'error');
+        alert(e.message);
+      }
+    };
+
+    async function initRelayer() {
+      try {
+        if (relayer) return relayer;
+        log('Initializing Zama Relayer SDK...', 'info');
+        await ZAMA_SDK.initSDK();
+        const { createInstance, SepoliaConfig } = ZAMA_SDK;
+        relayer = await createInstance({
+          ...SepoliaConfig,
+          relayerUrl: CONFIG.RELAYER_URL,
+          network: window.ethereum,
+          debug: true
+        });
+        relayerStatus.textContent = 'Initialized ✓';
+        log('✅ Relayer initialized', 'success');
+        return relayer;
+      } catch (e) {
+        log(`❌ Relayer error: ${e.message}`, 'error');
+        throw e;
+      }
+    }
+
+    // ========== BUYER ACTIONS ==========
+
+    // 1. Encrypt Bid
+    encryptBidBtn.onclick = async () => {
+      try {
+        if (!signer) {
+          alert('Please connect wallet first');
+          return;
+        }
+
+        const bidValue = bidAmountInput.value.trim();
+        if (!bidValue) {
+          alert('Please enter bid amount');
+          return;
+        }
+
+        log(`🔒 Encrypting bid: ${bidValue}`, 'info');
+        const r = await initRelayer();
+        const enc = r.createEncryptedInput(getAddress(CONFIG.CONTRACT_ADDRESS), getAddress(address));
+
+        if (enc.add32) enc.add32(BigInt(bidValue));
+        else enc.addUint32(BigInt(bidValue));
+
+        const res = await enc.encrypt();
+
+        encryptedHandle = toHex(res.handles[0]);
+        inputProof = toHex(res.inputProof);
+
+        bidHandleDisplay.textContent = encryptedHandle;
+        log(`✅ Encrypted handle: ${encryptedHandle}`, 'success');
+        log(`📝 Proof prepared (${inputProof.length} bytes)`, 'info');
+
+        placeBidBtn.disabled = false;
+      } catch (e) {
+        log(`❌ Encryption error: ${e.message}`, 'error');
+        alert(e.message);
+      }
+    };
+
+    // 2. Place Bid
+    placeBidBtn.onclick = async () => {
+      try {
+        if (!contract) throw new Error('Contract not initialized');
+        if (!encryptedHandle || !inputProof) throw new Error('Encrypt bid first');
+
+        log('📤 Submitting bid to contract...', 'info');
+
+        const tx = await contract.placeBid(encryptedHandle, inputProof);
+        bidTxDisplay.textContent = tx.hash;
+        log(`⏳ Transaction submitted: ${tx.hash}`, 'info');
+
+        const receipt = await tx.wait();
+        log(`✅ Bid placed successfully! Block: ${receipt.blockNumber}`, 'success');
+
+        // Reset
+        encryptedHandle = null;
+        inputProof = null;
+        placeBidBtn.disabled = true;
+      } catch (e) {
+        log(`❌ Transaction error: ${e.reason || e.message}`, 'error');
+        alert(e.reason || e.message);
+      }
+    };
+
+    // 3. Get My Bid Handle
+    getMyBidBtn.onclick = async () => {
+      try {
+        if (!contract) throw new Error('Connect wallet first');
+
+        log('📋 Fetching your bid handle...', 'info');
+        const handle = await contract.getMyBidHandle();
+        myBidHandleDisplay.textContent = handle;
+        log(`✅ Your bid handle: ${handle}`, 'success');
+      } catch (e) {
+        log(`❌ Error: ${e.reason || e.message}`, 'error');
+        alert(e.reason || e.message);
+      }
+    };
+
+    // ========== SELLER ACTIONS ==========
+
+    // 1. Get Best Handles
+    getBestHandlesBtn.onclick = async () => {
+      try {
+        if (!contract) throw new Error('Connect wallet first');
+
+        log('📊 Fetching best offer handles...', 'info');
+        const [amountHandle, bidderHandle] = await contract.getBestHandles();
+
+        bestAmountHandle.textContent = amountHandle;
+        bestBidderHandle.textContent = bidderHandle;
+
+        log(`✅ Best amount handle: ${amountHandle}`, 'success');
+        log(`✅ Best bidder handle: ${bidderHandle}`, 'success');
+      } catch (e) {
+        log(`❌ Error: ${e.reason || e.message}`, 'error');
+        alert(e.reason || e.message);
+      }
+    };
+
+    // 2. Decrypt Best Offer
+    decryptBestBtn.onclick = async () => {
+      try {
+        if (!contract) throw new Error('Connect wallet first');
+
+        const amountHandle = bestAmountHandle.textContent.trim();
+        const bidderHandle = bestBidderHandle.textContent.trim();
+
+        if (!amountHandle || amountHandle === '—' || !bidderHandle || bidderHandle === '—') {
+          throw new Error('Fetch best handles first');
+        }
+
+        log('🔓 Decrypting best offer...', 'info');
+        const r = await initRelayer();
+        const kp = ZAMA_SDK.generateKeypair();
+
+        const startTs = Math.floor(Date.now() / 1000).toString();
+        const days = '7';
+
+        const cleanContract = CONFIG.CONTRACT_ADDRESS.trim();
+        const eip = r.createEIP712(kp.publicKey, [cleanContract], startTs, days);
+
+        const sig = await signer.signTypedData(
+          eip.domain,
+          { UserDecryptRequestVerification: eip.types.UserDecryptRequestVerification },
+          eip.message
+        );
+
+        log('📝 EIP-712 signed, requesting decryption...', 'info');
+
+        const pairs = [
+          { handle: amountHandle, contractAddress: cleanContract },
+          { handle: bidderHandle, contractAddress: cleanContract }
+        ];
+
+        const out = await r.userDecrypt(
+          pairs,
+          kp.privateKey,
+          kp.publicKey,
+          sig.replace('0x', ''),
+          [cleanContract],
+          address,
+          startTs,
+          days
+        );
+
+        console.log('Decrypted output:', out);
+
+        // Find decrypted values
+        const amount = out[amountHandle] ?? out[Object.keys(out).find(k => k.toLowerCase() === amountHandle.toLowerCase())];
+        const bidder = out[bidderHandle] ?? out[Object.keys(out).find(k => k.toLowerCase() === bidderHandle.toLowerCase())];
+
+        decryptedAmount.textContent = amount ? amount.toString() : '—';
+        decryptedBidder.textContent = bidder || '—';
+
+        log(`✅ Decrypted amount: ${amount}`, 'success');
+        log(`✅ Winning bidder: ${bidder}`, 'success');
+      } catch (e) {
+        log(`❌ Decrypt error: ${e.message}`, 'error');
+        alert(e.message);
+      }
+    };
+
+    // 3. Publish Best Offer
+    publishBestBtn.onclick = async () => {
+      try {
+        if (!contract) throw new Error('Connect wallet first');
+        if (!isOwner) throw new Error('Only owner can publish');
+
+        log('🌐 Making best offer publicly decryptable...', 'info');
+        const tx = await contract.publishBestOffer();
+        log(`⏳ Transaction: ${tx.hash}`, 'info');
+
+        const receipt = await tx.wait();
+        log(`✅ Best offer published! Block: ${receipt.blockNumber}`, 'success');
+      } catch (e) {
+        log(`❌ Error: ${e.reason || e.message}`, 'error');
+        alert(e.reason || e.message);
+      }
+    };
+
+    // 4. Grant Access
+    grantAccessBtn.onclick = async () => {
+      try {
+        if (!contract) throw new Error('Connect wallet first');
+        if (!isOwner) throw new Error('Only owner can grant access');
+
+        const toAddr = grantAccessInput.value.trim();
+        if (!toAddr) throw new Error('Enter address');
+
+        log(`🔑 Granting access to ${toAddr}...`, 'info');
+        const tx = await contract.grantAccessToBest(getAddress(toAddr));
+        log(`⏳ Transaction: ${tx.hash}`, 'info');
+
+        const receipt = await tx.wait();
+        log(`✅ Access granted! Block: ${receipt.blockNumber}`, 'success');
+
+        grantAccessInput.value = '';
+      } catch (e) {
+        log(`❌ Error: ${e.reason || e.message}`, 'error');
+        alert(e.reason || e.message);
+      }
+    };
+
+    // ========== UTILITY BUTTONS ==========
+    $('viewOnEtherscanBtn').onclick = () => {
+      window.open(`https://sepolia.etherscan.io/address/${CONFIG.CONTRACT_ADDRESS}`, '_blank');
+    };
+
+    $('clearLogsBtn').onclick = () => {
+      terminalLog.innerHTML = '<div class="log-entry log-info"><span class="log-time">[CLEAR]</span><span class="log-type">[INFO]</span> Logs cleared</div>';
+      lastAction.textContent = '—';
+    };
+
+    // ========== INITIALIZATION ==========
+    contractAddress.textContent = short(CONFIG.CONTRACT_ADDRESS);
+    log('🚀 System ready. Connect wallet to start bidding!', 'info');
+    log(`📍 Contract: ${CONFIG.CONTRACT_ADDRESS}`, 'info');
+  </script>
+</body>
+</html>
